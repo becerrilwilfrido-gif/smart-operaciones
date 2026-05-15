@@ -1,0 +1,92 @@
+Quiero una Landing Page/Login Page exactamente con un estilo visual futurista y corporativo como la referencia adjunta.
+
+🎨 ESTILO VISUAL
+- Diseño moderno SaaS
+- Empresarial
+- Elegante
+- Minimalista
+- Inspirado en Apple + startups tecnológicas
+- Colores principales:
+  - Azul corporativo
+  - Blanco
+  - Degradados suaves azules
+- Efectos glassmorphism ligeros
+- Sombras suaves
+- Bordes redondeados
+- UI premium
+
+📱 RESPONSIVE
+Necesito:
+- Vista Desktop
+- Vista Tablet
+- Vista Mobile
+
+🖥️ ESTRUCTURA DEL LOGIN
+
+La pantalla estará dividida en 2 secciones:
+
+==================================================
+🔵 LADO IZQUIERDO
+==================================================
+
+Panel azul corporativo con:
+- Logo de Smart Operaciones
+- Texto de bienvenida
+- Descripción corta empresarial
+- Fondo con degradados y formas abstractas modernas
+- Animaciones suaves
+- Diseño elegante tipo SaaS premium
+
+Texto ejemplo:
+“Bienvenido a Smart Operaciones”
+“Control inteligente de actividades y operaciones empresariales.”
+
+==================================================
+⚪ LADO DERECHO
+==================================================
+
+Formulario moderno de inicio de sesión.
+
+Campos:
+- Correo electrónico
+- Contraseña
+
+Botones:
+- Iniciar Sesión
+- Recuperar contraseña
+
+Extras:
+- Checkbox “Recordarme”
+- Validaciones visuales modernas
+- Inputs minimalistas
+- Hover effects
+- Transiciones suaves
+
+==================================================
+✨ EFECTOS VISUALES
+==================================================
+
+Agregar:
+- Fondo abstracto moderno
+- Blur effects
+- Floating shapes
+- Animaciones suaves
+- Microinteracciones
+- Estilo premium
+
+==================================================
+🧠 TECNOLOGÍAS
+==================================================
+
+Usar:
+- React
+- Next.js
+- TailwindCSS
+- TypeScript
+- Framer Motion
+
+==================================================
+🎯 OBJETIVO
+==================================================
+
+Quiero que la landing/login page se vea como un software empresarial premium moderno, visualmente impactante y lista para producción.
