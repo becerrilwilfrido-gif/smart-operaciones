@@ -29,4 +29,8 @@ export interface EventUpdate {
   allDay?: boolean | null;
   /** @nullable */
   reminder?: string | null;
+  /** @nullable */
+  isUrgent?: boolean | null;
+  /** @nullable */
+  repeatInterval?: string | null;
 }

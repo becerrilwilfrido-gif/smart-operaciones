@@ -26,4 +26,7 @@ export interface EventInput {
   allDay: boolean;
   /** @nullable */
   reminder?: string | null;
+  isUrgent?: boolean;
+  /** @nullable */
+  repeatInterval?: string | null;
 }

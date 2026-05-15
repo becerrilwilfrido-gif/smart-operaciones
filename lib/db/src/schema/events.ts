@@ -15,6 +15,8 @@ export const eventsTable = pgTable("events", {
   responsible: text("responsible"),
   allDay: boolean("all_day").notNull().default(false),
   reminder: text("reminder"),
+  isUrgent: boolean("is_urgent").notNull().default(false),
+  repeatInterval: text("repeat_interval"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

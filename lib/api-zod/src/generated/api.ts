@@ -67,6 +67,8 @@ export const ListEventsResponseItem = zod.object({
   "responsible": zod.string().nullish(),
   "allDay": zod.boolean(),
   "reminder": zod.string().nullish(),
+  "isUrgent": zod.boolean(),
+  "repeatInterval": zod.string().nullish(),
   "createdAt": zod.coerce.date()
 })
 export const ListEventsResponse = zod.array(ListEventsResponseItem)
@@ -89,7 +91,9 @@ export const CreateEventBody = zod.object({
   "color": zod.string().nullish(),
   "responsible": zod.string().nullish(),
   "allDay": zod.boolean(),
-  "reminder": zod.string().nullish()
+  "reminder": zod.string().nullish(),
+  "isUrgent": zod.boolean().optional(),
+  "repeatInterval": zod.string().nullish()
 })
 
 
@@ -113,6 +117,8 @@ export const GetEventResponse = zod.object({
   "responsible": zod.string().nullish(),
   "allDay": zod.boolean(),
   "reminder": zod.string().nullish(),
+  "isUrgent": zod.boolean(),
+  "repeatInterval": zod.string().nullish(),
   "createdAt": zod.coerce.date()
 })
 
@@ -135,7 +141,9 @@ export const UpdateEventBody = zod.object({
   "color": zod.string().nullish(),
   "responsible": zod.string().nullish(),
   "allDay": zod.boolean().nullish(),
-  "reminder": zod.string().nullish()
+  "reminder": zod.string().nullish(),
+  "isUrgent": zod.boolean().nullish(),
+  "repeatInterval": zod.string().nullish()
 })
 
 export const UpdateEventResponse = zod.object({
@@ -151,6 +159,8 @@ export const UpdateEventResponse = zod.object({
   "responsible": zod.string().nullish(),
   "allDay": zod.boolean(),
   "reminder": zod.string().nullish(),
+  "isUrgent": zod.boolean(),
+  "repeatInterval": zod.string().nullish(),
   "createdAt": zod.coerce.date()
 })
 
@@ -172,6 +182,7 @@ export const GetDashboardStatsResponse = zod.object({
   "completedCount": zod.number(),
   "upcomingCount": zod.number(),
   "totalCount": zod.number(),
+  "reminderCount": zod.number(),
   "byStatus": zod.array(zod.object({
   "status": zod.string(),
   "count": zod.number()
@@ -203,6 +214,8 @@ export const GetUpcomingEventsResponseItem = zod.object({
   "responsible": zod.string().nullish(),
   "allDay": zod.boolean(),
   "reminder": zod.string().nullish(),
+  "isUrgent": zod.boolean(),
+  "repeatInterval": zod.string().nullish(),
   "createdAt": zod.coerce.date()
 })
 export const GetUpcomingEventsResponse = zod.array(GetUpcomingEventsResponseItem)
@@ -224,6 +237,8 @@ export const GetTodayEventsResponseItem = zod.object({
   "responsible": zod.string().nullish(),
   "allDay": zod.boolean(),
   "reminder": zod.string().nullish(),
+  "isUrgent": zod.boolean(),
+  "repeatInterval": zod.string().nullish(),
   "createdAt": zod.coerce.date()
 })
 export const GetTodayEventsResponse = zod.array(GetTodayEventsResponseItem)

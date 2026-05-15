@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { eventsTable } from "@workspace/db";
-import { gte, lte, and, sql } from "drizzle-orm";
+import { gte, lte, and } from "drizzle-orm";
 
 const router = Router();
 
@@ -21,6 +21,7 @@ router.get("/dashboard/stats", async (req, res) => {
   const upcomingEvents = allEvents.filter(e =>
     e.startDate > now && e.startDate <= nextWeek
   );
+  const reminders = allEvents.filter(e => e.type === "reminder");
 
   const byStatus: Record<string, number> = {};
   const byPriority: Record<string, number> = {};
@@ -38,6 +39,7 @@ router.get("/dashboard/stats", async (req, res) => {
     completedCount: completedEvents.length,
     upcomingCount: upcomingEvents.length,
     totalCount: allEvents.length,
+    reminderCount: reminders.length,
     byStatus: Object.entries(byStatus).map(([status, count]) => ({ status, count })),
     byPriority: Object.entries(byPriority).map(([priority, count]) => ({ priority, count })),
     byType: Object.entries(byType).map(([type, count]) => ({ type, count })),
@@ -50,21 +52,7 @@ router.get("/dashboard/upcoming", async (req, res) => {
   const events = await db.select().from(eventsTable).where(
     and(gte(eventsTable.startDate, now), lte(eventsTable.startDate, nextWeek))
   );
-  res.json(events.map(e => ({
-    id: e.id,
-    title: e.title,
-    description: e.description,
-    startDate: e.startDate.toISOString(),
-    endDate: e.endDate.toISOString(),
-    type: e.type,
-    status: e.status,
-    priority: e.priority,
-    color: e.color,
-    responsible: e.responsible,
-    allDay: e.allDay,
-    reminder: e.reminder,
-    createdAt: e.createdAt.toISOString(),
-  })));
+  res.json(events.map(formatEvent));
 });
 
 router.get("/dashboard/today", async (req, res) => {
@@ -74,7 +62,11 @@ router.get("/dashboard/today", async (req, res) => {
   const events = await db.select().from(eventsTable).where(
     and(gte(eventsTable.startDate, todayStart), lte(eventsTable.startDate, todayEnd))
   );
-  res.json(events.map(e => ({
+  res.json(events.map(formatEvent));
+});
+
+function formatEvent(e: typeof eventsTable.$inferSelect) {
+  return {
     id: e.id,
     title: e.title,
     description: e.description,
@@ -87,8 +79,10 @@ router.get("/dashboard/today", async (req, res) => {
     responsible: e.responsible,
     allDay: e.allDay,
     reminder: e.reminder,
+    isUrgent: e.isUrgent,
+    repeatInterval: e.repeatInterval,
     createdAt: e.createdAt.toISOString(),
-  })));
-});
+  };
+}
 
 export default router;

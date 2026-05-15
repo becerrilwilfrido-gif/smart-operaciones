@@ -15,6 +15,7 @@ export interface DashboardStats {
   completedCount: number;
   upcomingCount: number;
   totalCount: number;
+  reminderCount: number;
   byStatus: StatusCount[];
   byPriority: PriorityCount[];
   byType: TypeCount[];

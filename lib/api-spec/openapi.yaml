@@ -280,7 +280,7 @@ components:
 
     Event:
       type: object
-      required: [id, title, startDate, endDate, type, status, allDay, priority, createdAt]
+      required: [id, title, startDate, endDate, type, status, allDay, priority, isUrgent, createdAt]
       properties:
         id:
           type: integer
@@ -310,6 +310,10 @@ components:
         allDay:
           type: boolean
         reminder:
+          type: ["string", "null"]
+        isUrgent:
+          type: boolean
+        repeatInterval:
           type: ["string", "null"]
         createdAt:
           type: string
@@ -347,6 +351,10 @@ components:
           type: boolean
         reminder:
           type: ["string", "null"]
+        isUrgent:
+          type: boolean
+        repeatInterval:
+          type: ["string", "null"]
 
     EventUpdate:
       type: object
@@ -373,10 +381,14 @@ components:
           type: ["boolean", "null"]
         reminder:
           type: ["string", "null"]
+        isUrgent:
+          type: ["boolean", "null"]
+        repeatInterval:
+          type: ["string", "null"]
 
     DashboardStats:
       type: object
-      required: [todayCount, pendingCount, completedCount, upcomingCount, totalCount, byStatus, byPriority, byType]
+      required: [todayCount, pendingCount, completedCount, upcomingCount, totalCount, reminderCount, byStatus, byPriority, byType]
       properties:
         todayCount:
           type: integer
@@ -387,6 +399,8 @@ components:
         upcomingCount:
           type: integer
         totalCount:
+          type: integer
+        reminderCount:
           type: integer
         byStatus:
           type: array

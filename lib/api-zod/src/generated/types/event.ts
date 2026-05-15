@@ -26,5 +26,8 @@ export interface Event {
   allDay: boolean;
   /** @nullable */
   reminder?: string | null;
+  isUrgent: boolean;
+  /** @nullable */
+  repeatInterval?: string | null;
   createdAt: Date;
 }

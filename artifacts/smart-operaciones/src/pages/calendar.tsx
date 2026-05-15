@@ -12,7 +12,7 @@ import {
   subMonths,
 } from "date-fns";
 import { es } from "date-fns/locale";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Bell, Zap } from "lucide-react";
 
 import { Layout } from "@/components/layout";
 import { EventModal } from "@/components/event-modal";
@@ -20,6 +20,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useListEvents, Event } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
+
+const GOLD = "#D4AF37";
+const BLUE = "#2563EB";
 
 export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -63,6 +66,11 @@ export default function CalendarPage() {
   const getEventsForDay = (date: Date) =>
     events.filter((event) => isSameDay(new Date(event.startDate), date));
 
+  const getEventColor = (event: Event): string => {
+    if (event.type === "reminder") return GOLD;
+    return event.color || BLUE;
+  };
+
   return (
     <Layout title="Agenda" onNewEvent={() => handleCreateEvent()}>
       <div className="flex flex-col gap-4" style={{ height: "calc(100vh - 7rem)" }}>
@@ -72,12 +80,7 @@ export default function CalendarPage() {
             <Button variant="ghost" size="icon" className="h-7 w-7" onClick={prevMonth}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 text-xs font-medium"
-              onClick={goToToday}
-            >
+            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs font-medium" onClick={goToToday}>
               Hoy
             </Button>
             <Button variant="ghost" size="icon" className="h-7 w-7" onClick={nextMonth}>
@@ -94,17 +97,14 @@ export default function CalendarPage() {
           {/* Day headers */}
           <div className="grid grid-cols-7 border-b border-slate-100 bg-slate-50">
             {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d) => (
-              <div
-                key={d}
-                className="py-2.5 text-center text-xs font-semibold text-slate-500 uppercase tracking-wide"
-              >
+              <div key={d} className="py-2.5 text-center text-xs font-semibold text-slate-500 uppercase tracking-wide">
                 {d}
               </div>
             ))}
           </div>
 
           {/* Grid cells */}
-          <div className="flex-1 grid grid-cols-7 bg-slate-200 gap-px">
+          <div className="flex-1 grid grid-cols-7 bg-slate-200 gap-px overflow-auto">
             {calendarDays.map((day) => {
               const dayEvents = getEventsForDay(day);
               const isToday = isSameDay(day, new Date());
@@ -122,7 +122,7 @@ export default function CalendarPage() {
                 >
                   <span
                     className={cn(
-                      "text-sm font-medium w-7 h-7 flex items-center justify-center rounded-full mb-1 self-start transition-colors",
+                      "text-sm font-medium w-7 h-7 flex items-center justify-center rounded-full mb-1 self-start",
                       isToday
                         ? "bg-blue-600 text-white font-bold"
                         : isCurrentMonth
@@ -134,26 +134,42 @@ export default function CalendarPage() {
                   </span>
 
                   <div className="flex-1 space-y-0.5 overflow-hidden">
-                    {dayEvents.slice(0, 3).map((event) => (
-                      <div
-                        key={event.id}
-                        onClick={(e) => handleEditEvent(event, e)}
-                        className="text-[11px] px-1.5 py-0.5 rounded truncate hover:opacity-80 transition-opacity font-medium"
-                        style={{
-                          backgroundColor: event.color ? `${event.color}22` : "#e2e8f0",
-                          color: event.color || "#475569",
-                          borderLeft: `2px solid ${event.color || "#94a3b8"}`,
-                        }}
-                        title={event.title}
-                      >
-                        {!event.allDay && (
-                          <span className="opacity-70 mr-1">
-                            {format(new Date(event.startDate), "HH:mm")}
-                          </span>
-                        )}
-                        {event.title}
-                      </div>
-                    ))}
+                    {dayEvents.slice(0, 3).map((event) => {
+                      const isReminder = event.type === "reminder";
+                      const isUrgent = (event as any).isUrgent as boolean;
+                      const color = getEventColor(event);
+
+                      return (
+                        <div
+                          key={event.id}
+                          onClick={(e) => handleEditEvent(event, e)}
+                          className="text-[11px] px-1.5 py-0.5 rounded truncate hover:opacity-80 transition-opacity font-medium flex items-center gap-1"
+                          style={{
+                            backgroundColor: `${color}22`,
+                            color: color,
+                            borderLeft: `2px solid ${color}`,
+                          }}
+                          title={event.title}
+                        >
+                          {isReminder && (
+                            isUrgent
+                              ? <Zap className="w-2.5 h-2.5 shrink-0" />
+                              : <Bell className="w-2.5 h-2.5 shrink-0" />
+                          )}
+                          {!event.allDay && !isReminder && (
+                            <span className="opacity-70 mr-0.5">
+                              {format(new Date(event.startDate), "HH:mm")}
+                            </span>
+                          )}
+                          {isReminder && (
+                            <span className="opacity-70 mr-0.5">
+                              {format(new Date(event.startDate), "HH:mm")}
+                            </span>
+                          )}
+                          <span className="truncate">{event.title}</span>
+                        </div>
+                      );
+                    })}
                     {dayEvents.length > 3 && (
                       <div className="text-[10px] text-slate-500 pl-1 font-medium">
                         +{dayEvents.length - 3} más
@@ -165,6 +181,18 @@ export default function CalendarPage() {
             })}
           </div>
         </Card>
+
+        {/* Legend */}
+        <div className="flex items-center gap-4 px-1">
+          <div className="flex items-center gap-1.5">
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: BLUE }} />
+            <span className="text-xs text-slate-500 font-medium">Eventos</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: GOLD }} />
+            <span className="text-xs text-slate-500 font-medium">Recordatorios</span>
+          </div>
+        </div>
       </div>
 
       <EventModal

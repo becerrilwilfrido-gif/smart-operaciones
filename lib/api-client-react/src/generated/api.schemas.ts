@@ -78,6 +78,9 @@ export interface Event {
   allDay: boolean;
   /** @nullable */
   reminder?: string | null;
+  isUrgent: boolean;
+  /** @nullable */
+  repeatInterval?: string | null;
   createdAt: string;
 }
 
@@ -129,6 +132,9 @@ export interface EventInput {
   allDay: boolean;
   /** @nullable */
   reminder?: string | null;
+  isUrgent?: boolean;
+  /** @nullable */
+  repeatInterval?: string | null;
 }
 
 export interface EventUpdate {
@@ -154,6 +160,10 @@ export interface EventUpdate {
   allDay?: boolean | null;
   /** @nullable */
   reminder?: string | null;
+  /** @nullable */
+  isUrgent?: boolean | null;
+  /** @nullable */
+  repeatInterval?: string | null;
 }
 
 export interface StatusCount {
@@ -177,6 +187,7 @@ export interface DashboardStats {
   completedCount: number;
   upcomingCount: number;
   totalCount: number;
+  reminderCount: number;
   byStatus: StatusCount[];
   byPriority: PriorityCount[];
   byType: TypeCount[];

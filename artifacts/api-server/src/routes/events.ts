@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { eventsTable } from "@workspace/db";
-import { eq, and, gte, lte, sql } from "drizzle-orm";
+import { eq, and, gte, lte } from "drizzle-orm";
 import { CreateEventBody, UpdateEventBody } from "@workspace/api-zod";
 
 const router = Router();
@@ -49,6 +49,8 @@ router.post("/events", async (req, res) => {
     responsible: data.responsible ?? null,
     allDay: data.allDay,
     reminder: data.reminder ?? null,
+    isUrgent: (data as any).isUrgent ?? false,
+    repeatInterval: (data as any).repeatInterval ?? null,
   }).returning();
   res.status(201).json(formatEvent(event));
 });
@@ -83,6 +85,8 @@ router.patch("/events/:id", async (req, res) => {
   if (data.responsible != null) updateData.responsible = data.responsible;
   if (data.allDay != null) updateData.allDay = data.allDay;
   if (data.reminder != null) updateData.reminder = data.reminder;
+  if ((data as any).isUrgent != null) updateData.isUrgent = (data as any).isUrgent;
+  if ((data as any).repeatInterval !== undefined) updateData.repeatInterval = (data as any).repeatInterval;
 
   const [event] = await db.update(eventsTable).set(updateData).where(eq(eventsTable.id, id)).returning();
   if (!event) {
@@ -112,6 +116,8 @@ function formatEvent(event: typeof eventsTable.$inferSelect) {
     responsible: event.responsible,
     allDay: event.allDay,
     reminder: event.reminder,
+    isUrgent: event.isUrgent,
+    repeatInterval: event.repeatInterval,
     createdAt: event.createdAt.toISOString(),
   };
 }
