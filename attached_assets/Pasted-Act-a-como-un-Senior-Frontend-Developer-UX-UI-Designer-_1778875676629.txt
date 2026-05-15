@@ -1,0 +1,149 @@
+Actúa como un Senior Frontend Developer + UX/UI Designer especializado en sistemas empresariales modernos.
+
+Necesito desarrollar un sistema web llamado “Smart Operaciones”, específicamente un módulo de Agenda Inteligente tipo Apple Calendar / iOS Calendar, con diseño corporativo elegante, minimalista y moderno.
+
+🎨 IDENTIDAD VISUAL
+- Colores principales: Azul corporativo y blanco
+- Estilo visual:
+  - Profesional
+  - Empresarial
+  - Minimalista
+  - Moderno
+  - Tecnología / operaciones
+- Inspiración:
+  - Apple Calendar
+  - Notion Calendar
+  - Monday.com
+  - Google Calendar
+- Diseño responsive
+- Bordes suaves
+- Sombras modernas
+- Animaciones suaves
+- UI limpia y premium
+
+🖥️ FUNCIONALIDAD PRINCIPAL
+El sistema será una agenda inteligente para control de actividades operativas.
+
+Debe incluir:
+
+==================================================
+🔐 LOGIN
+==================================================
+
+Pantalla moderna de inicio de sesión.
+
+Elementos:
+- Logo Smart Operaciones
+- Input correo
+- Input contraseña
+- Botón iniciar sesión
+- Fondo corporativo elegante
+- Card centrada con blur/glassmorphism ligero
+- Animaciones suaves
+
+==================================================
+📅 MÓDULO AGENDA INTELIGENTE
+==================================================
+
+Al iniciar sesión:
+Mostrar dashboard principal con:
+
+1. Calendario interactivo grande
+- Vista mensual
+- Mostrar fecha actual en tiempo real
+- Navegación entre meses
+- Seleccionar día
+- Visual moderno estilo Apple Calendar
+
+2. Registro de actividades
+Debajo del calendario:
+Tabla moderna donde se registren actividades creadas.
+
+Columnas:
+- Título
+- Descripción
+- Fecha inicio
+- Fecha fin
+- Tipo
+- Estado
+- Responsable
+- Todo el día
+- Acciones
+
+==================================================
+➕ CREACIÓN DE EVENTOS
+==================================================
+
+Agregar botón flotante "+" moderno.
+
+Al hacer click:
+Abrir modal elegante tipo Apple.
+
+Formulario:
+- Título del evento
+- Descripción
+- Todo el día (toggle)
+- Fecha inicio
+- Hora inicio
+- Fecha fin
+- Hora fin
+- Color de evento
+- Prioridad
+- Responsable
+- Recordatorio
+- Botón guardar
+- Botón cancelar
+
+Si el usuario activa “Todo el día”:
+Ocultar automáticamente los horarios.
+
+==================================================
+⚡ EXPERIENCIA INTELIGENTE
+==================================================
+
+La agenda debe sentirse “inteligente”.
+
+Agregar:
+- Eventos visuales dentro del calendario
+- Diferentes colores por prioridad
+- Hover elegante
+- Tooltips
+- Animaciones fluidas
+- Responsive móvil/tablet/escritorio
+
+==================================================
+📊 DASHBOARD
+==================================================
+
+Agregar estadísticas visuales:
+- Actividades del día
+- Pendientes
+- Terminadas
+- Próximas
+
+Usar cards modernas.
+
+==================================================
+🧠 TECNOLOGÍA
+==================================================
+
+Genera:
+- Frontend moderno
+- Código limpio
+- Arquitectura escalable
+- Componentes reutilizables
+
+Preferentemente:
+- React
+- Next.js
+- TailwindCSS
+- Framer Motion
+- TypeScript
+
+==================================================
+🎯 OBJETIVO
+==================================================
+
+Quiero una interfaz premium empresarial que parezca un SaaS profesional moderno, enfocada en productividad y control operativo.
+
+Debe verse visualmente impactante, elegante y lista para presentarse a clientes.

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Smart Operaciones"
+version = "1.0.0"
+id = "artifacts/smart-operaciones"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19836
+
+[services.development]
+run = "pnpm --filter @workspace/smart-operaciones run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/smart-operaciones", "run", "build" ]
+publicDir = "artifacts/smart-operaciones/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19836"
+BASE_PATH = "/"
