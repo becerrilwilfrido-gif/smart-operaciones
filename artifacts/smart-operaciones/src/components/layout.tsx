@@ -1,47 +1,14 @@
-import { ReactNode, useEffect } from "react";
+import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Calendar, LayoutDashboard, LogOut, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useLogout, useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/context/auth";
 
 export function Layout({ children }: { children: ReactNode }) {
-  const [location, setLocation] = useLocation();
-  const { data: user, isLoading, isError } = useGetMe({ query: { retry: false } });
-  const logoutMutation = useLogout();
-  const queryClient = useQueryClient();
+  const [location] = useLocation();
+  const { user, logout, isLoggingOut } = useAuth();
 
-  useEffect(() => {
-    if (!isLoading && (isError || !user)) {
-      setLocation("/");
-    }
-  }, [isLoading, isError, user, setLocation]);
-
-  const handleLogout = () => {
-    logoutMutation.mutate(undefined, {
-      onSuccess: () => {
-        queryClient.removeQueries({ queryKey: getGetMeQueryKey() });
-        queryClient.clear();
-        setLocation("/");
-      },
-      onError: () => {
-        queryClient.clear();
-        setLocation("/");
-      },
-    });
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -100,11 +67,11 @@ export function Layout({ children }: { children: ReactNode }) {
           <Button
             variant="ghost"
             size="sm"
-            onClick={handleLogout}
-            disabled={logoutMutation.isPending}
+            onClick={logout}
+            disabled={isLoggingOut}
             className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 gap-2"
           >
-            {logoutMutation.isPending
+            {isLoggingOut
               ? <Loader2 className="w-4 h-4 animate-spin" />
               : <LogOut className="w-4 h-4" />
             }

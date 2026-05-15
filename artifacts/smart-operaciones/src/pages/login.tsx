@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Calendar, ArrowRight, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { useLogin, useGetMe } from "@workspace/api-client-react";
+import { useLogin } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { getGetMeQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -25,11 +26,9 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
-  const [, setLocation] = useLocation();
   const [error, setError] = useState<string | null>(null);
   const loginMutation = useLogin();
-  
-  const { data: user, isLoading: isUserLoading } = useGetMe({ query: { retry: false } });
+  const queryClient = useQueryClient();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -39,29 +38,19 @@ export default function LoginPage() {
     },
   });
 
-  if (isUserLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (user) {
-    setLocation("/dashboard");
-    return null;
-  }
-
   const onSubmit = (values: LoginFormValues) => {
     setError(null);
     loginMutation.mutate(
       { data: values },
       {
         onSuccess: () => {
-          setLocation("/dashboard");
+          queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
         },
-        onError: (err: any) => {
-          setError(err.error || "Credenciales inválidas. Intenta nuevamente.");
+        onError: (err: unknown) => {
+          const message =
+            (err as { error?: string })?.error ??
+            "Credenciales inválidas. Intenta nuevamente.";
+          setError(message);
         },
       }
     );
@@ -71,7 +60,6 @@ export default function LoginPage() {
     <div className="min-h-screen w-full flex bg-background">
       {/* Left Panel - Branding */}
       <div className="hidden lg:flex flex-1 relative bg-primary overflow-hidden items-center justify-center p-12">
-        {/* Decorative elements */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-20 pointer-events-none">
           <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] rounded-full bg-white/20 blur-3xl" />
           <div className="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] rounded-full bg-white/10 blur-3xl" />
