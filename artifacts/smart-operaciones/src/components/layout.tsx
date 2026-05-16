@@ -10,6 +10,8 @@ import {
   X,
   ClipboardList,
   BarChart3,
+  Search,
+  Bell,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth";
@@ -190,32 +192,53 @@ export function Layout({ children, title, onNewEvent }: LayoutProps) {
       {/* Main area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top header */}
-        <header className="h-14 flex-shrink-0 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-6 shadow-sm">
-          <div className="flex items-center gap-3">
+        <header className="h-14 flex-shrink-0 sticky top-0 z-30 border-b border-slate-200 flex items-center justify-between px-4 md:px-6 gap-3 shadow-sm backdrop-blur-md"
+          style={{ backgroundColor: "rgba(255,255,255,0.95)" }}>
+
+          {/* Left: hamburger + search */}
+          <div className="flex items-center gap-3 flex-1 min-w-0">
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden text-slate-500"
+              className="md:hidden text-slate-500 shrink-0"
               onClick={() => setSidebarOpen(true)}
             >
               <Menu className="w-5 h-5" />
             </Button>
-            <h1 className="text-lg font-semibold text-slate-900 tracking-tight">
-              {title ?? "Smart Operaciones"}
-            </h1>
+
+            {/* Search bar */}
+            <div className="relative w-full" style={{ maxWidth: 400 }}>
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Buscar actividades, recordatorios..."
+                className="w-full pl-8 pr-3 py-1.5 text-sm rounded-lg bg-slate-100 text-slate-700 placeholder:text-slate-400 outline-none transition-all duration-150 hover:bg-slate-200/80 focus:bg-white focus:ring-2 focus:ring-blue-300 focus:ring-offset-0 border border-transparent focus:border-blue-200"
+              />
+            </div>
           </div>
 
-          {onNewEvent && (
-            <Button
-              onClick={onNewEvent}
-              className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm gap-2"
-              size="sm"
-            >
-              <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">Nuevo Evento</span>
-              <span className="sm:hidden">Nuevo</span>
-            </Button>
-          )}
+          {/* Right: bell + new event */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Notification bell */}
+            <button className="relative w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors duration-150">
+              <Bell className="w-4 h-4" />
+              {/* Red dot */}
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white" />
+            </button>
+
+            {onNewEvent && (
+              <Button
+                onClick={onNewEvent}
+                size="sm"
+                className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
+                style={{ boxShadow: "0 4px 14px -4px rgba(37,99,235,0.5)" }}
+              >
+                <Plus className="w-3.5 h-3.5" strokeWidth={3} />
+                <span className="hidden sm:inline">Nuevo Evento</span>
+                <span className="sm:hidden">Nuevo</span>
+              </Button>
+            )}
+          </div>
         </header>
 
         {/* Page content */}
