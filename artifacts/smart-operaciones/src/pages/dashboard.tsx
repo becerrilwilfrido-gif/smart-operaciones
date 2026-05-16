@@ -1,7 +1,16 @@
-import { useState, useMemo } from "react";
-import { format, isSameDay } from "date-fns";
+import { useState, useMemo, useEffect } from "react";
+import { format, isSameDay, differenceInMinutes } from "date-fns";
 import { es } from "date-fns/locale";
-import { Calendar as CalendarIcon, Clock, CheckCircle2, AlertCircle, Bell } from "lucide-react";
+import {
+  Calendar as CalendarIcon,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  Bell,
+  MoreHorizontal,
+  User,
+  Timer,
+} from "lucide-react";
 import { motion } from "framer-motion";
 
 import { Layout } from "@/components/layout";
@@ -13,6 +22,7 @@ import { Calendar } from "@/components/ui/calendar";
 import {
   useGetDashboardStats,
   useListEvents,
+  useGetUpcomingEvents,
   Event,
 } from "@workspace/api-client-react";
 import { useAuth } from "@/context/auth";
@@ -24,6 +34,147 @@ function getGreeting(): string {
   if (h < 12) return "Buenos días,";
   if (h < 19) return "Buenas tardes,";
   return "Buenas noches,";
+}
+
+function getRelativeTime(start: Date): string {
+  const now = new Date();
+  const diff = differenceInMinutes(start, now);
+  if (diff <= 0) return "En curso";
+  if (diff < 60) return `Empieza en ${diff}min`;
+  const h = Math.floor(diff / 60);
+  const m = diff % 60;
+  return m > 0 ? `Empieza en ${h}h ${m}min` : `Empieza en ${h}h`;
+}
+
+function getInitials(name: string | null | undefined): string {
+  if (!name) return "?";
+  return name
+    .split(" ")
+    .slice(0, 2)
+    .map((n) => n[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+function NextEventHero({ event, onViewDetail }: { event: Event; onViewDetail: () => void }) {
+  const [relTime, setRelTime] = useState(() => getRelativeTime(new Date(event.startDate)));
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setRelTime(getRelativeTime(new Date(event.startDate)));
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [event.startDate]);
+
+  const start = new Date(event.startDate);
+  const end = new Date(event.endDate);
+  const timeRange = event.allDay
+    ? "Todo el día"
+    : `${format(start, "HH:mm")} – ${format(end, "HH:mm")}`;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: 0.1 }}
+      className="relative overflow-hidden rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+      style={{
+        background: "linear-gradient(135deg, #1E3A8A 0%, #1E40AF 50%, #2563EB 100%)",
+        boxShadow: "0 12px 30px -8px rgba(37, 99, 235, 0.4)",
+      }}
+    >
+      {/* Decorative blobs */}
+      <div
+        className="absolute -top-10 -right-10 w-48 h-48 rounded-full opacity-10"
+        style={{ background: "radial-gradient(circle, #fff 0%, transparent 70%)" }}
+      />
+      <div
+        className="absolute bottom-0 left-1/3 w-32 h-32 rounded-full opacity-10"
+        style={{ background: "radial-gradient(circle, #60A5FA 0%, transparent 70%)" }}
+      />
+
+      {/* Left content */}
+      <div className="relative flex-1 min-w-0 space-y-3">
+        {/* Badge */}
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold text-white backdrop-blur-sm"
+          style={{ backgroundColor: "rgba(255,255,255,0.2)" }}>
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
+          </span>
+          PRÓXIMO EVENTO
+        </div>
+
+        {/* Title */}
+        <h3 className="text-white font-bold text-xl sm:text-2xl leading-tight truncate pr-4">
+          {event.title}
+        </h3>
+
+        {/* Description */}
+        {event.description && (
+          <p className="text-blue-100 text-sm leading-relaxed line-clamp-1 opacity-90">
+            {event.description}
+          </p>
+        )}
+
+        {/* Info row */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+          <div className="flex items-center gap-1.5 text-blue-100 text-sm">
+            <Clock className="w-3.5 h-3.5 opacity-75 shrink-0" />
+            <span>{timeRange}</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-blue-100 text-sm">
+            <Timer className="w-3.5 h-3.5 opacity-75 shrink-0" />
+            <span className="font-semibold text-white">{relTime}</span>
+          </div>
+          {event.responsible && (
+            <div className="flex items-center gap-1.5 text-blue-100 text-sm">
+              <div className="w-5 h-5 rounded-full bg-white/25 flex items-center justify-center text-[10px] font-bold text-white shrink-0">
+                {getInitials(event.responsible)}
+              </div>
+              <span>{event.responsible}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Right buttons */}
+      <div className="relative flex items-center gap-2 shrink-0">
+        <button
+          onClick={onViewDetail}
+          className="px-4 py-2 rounded-xl bg-white text-blue-700 text-sm font-semibold hover:bg-blue-50 transition-colors shadow-sm"
+        >
+          Ver detalle
+        </button>
+        <button
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+          style={{ backgroundColor: "rgba(255,255,255,0.15)" }}
+        >
+          <MoreHorizontal className="w-4 h-4" />
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+
+function NoEventsHero() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="relative overflow-hidden rounded-2xl p-6 flex items-center gap-4"
+      style={{
+        background: "linear-gradient(135deg, #1E3A8A 0%, #1E40AF 50%, #2563EB 100%)",
+        boxShadow: "0 12px 30px -8px rgba(37, 99, 235, 0.25)",
+      }}
+    >
+      <div className="text-3xl">🎉</div>
+      <div>
+        <p className="text-white font-semibold text-base">No tienes eventos próximos</p>
+        <p className="text-blue-200 text-sm mt-0.5">Día libre, aprovéchalo al máximo.</p>
+      </div>
+    </motion.div>
+  );
 }
 
 export default function Dashboard() {
@@ -38,11 +189,20 @@ export default function Dashboard() {
   const todayLabelFormatted = todayLabel.charAt(0).toUpperCase() + todayLabel.slice(1);
 
   const { data: stats, isLoading: isStatsLoading } = useGetDashboardStats();
+  const { data: upcomingEvents = [] } = useGetUpcomingEvents();
 
   const { data: events = [], isLoading: isEventsLoading } = useListEvents({
     month: (selectedDate || currentDate).getMonth() + 1,
     year: (selectedDate || currentDate).getFullYear(),
   });
+
+  // Find the next event starting from now
+  const nextEvent = useMemo(() => {
+    const now = new Date();
+    return upcomingEvents
+      .filter((e) => new Date(e.startDate) >= now || differenceInMinutes(new Date(e.endDate), now) > 0)
+      .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())[0] ?? null;
+  }, [upcomingEvents]);
 
   const handleCreateEvent = () => {
     setSelectedEvent(null);
@@ -52,6 +212,13 @@ export default function Dashboard() {
   const handleEditEvent = (event: Event) => {
     setSelectedEvent(event);
     setIsModalOpen(true);
+  };
+
+  const handleViewNextEventDetail = () => {
+    if (nextEvent) {
+      setSelectedEvent(nextEvent);
+      setIsModalOpen(true);
+    }
   };
 
   const filteredEvents = selectedDate
@@ -135,6 +302,13 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {/* Next Event Hero */}
+        {nextEvent ? (
+          <NextEventHero event={nextEvent} onViewDetail={handleViewNextEventDetail} />
+        ) : (
+          <NoEventsHero />
+        )}
+
         {/* Stats Row */}
         <div className="grid gap-4 grid-cols-2 lg:grid-cols-5">
           {statCards.map((card, i) => (
@@ -162,11 +336,7 @@ export default function Dashboard() {
                   </CardHeader>
                   <CardContent>
                     <div className="text-3xl font-bold" style={{ color: GOLD }}>
-                      {isStatsLoading ? (
-                        <span className="text-muted-foreground/40">—</span>
-                      ) : (
-                        card.value
-                      )}
+                      {isStatsLoading ? <span className="text-muted-foreground/40">—</span> : card.value}
                     </div>
                   </CardContent>
                 </Card>
@@ -182,11 +352,7 @@ export default function Dashboard() {
                   </CardHeader>
                   <CardContent>
                     <div className="text-3xl font-bold">
-                      {isStatsLoading ? (
-                        <span className="text-muted-foreground/40">—</span>
-                      ) : (
-                        card.value
-                      )}
+                      {isStatsLoading ? <span className="text-muted-foreground/40">—</span> : card.value}
                     </div>
                   </CardContent>
                 </Card>
@@ -216,12 +382,7 @@ export default function Dashboard() {
                 </Button>
               )}
             </div>
-
-            <EventTable
-              events={filteredEvents}
-              isLoading={isEventsLoading}
-              onEdit={handleEditEvent}
-            />
+            <EventTable events={filteredEvents} isLoading={isEventsLoading} onEdit={handleEditEvent} />
           </div>
 
           {/* Mini Calendar */}
@@ -249,7 +410,6 @@ export default function Dashboard() {
                     },
                   }}
                 />
-                {/* Calendar Legend */}
                 <div className="flex items-center justify-center gap-4 pt-2 pb-1 border-t border-slate-100 mt-2">
                   <div className="flex items-center gap-1.5">
                     <div className="w-2.5 h-2.5 rounded-full bg-blue-600" />
