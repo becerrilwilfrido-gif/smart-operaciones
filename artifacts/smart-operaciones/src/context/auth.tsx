@@ -3,7 +3,7 @@ import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLogout } from "@workspace/api-client-react";
 
-type User = { id: number; email: string; name: string; role: string | null };
+type User = { id: number; email: string; name: string; role?: string | null };
 
 type AuthContextValue = {
   user: User | undefined;
@@ -16,7 +16,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { data: user, isLoading } = useGetMe({ query: { retry: false } });
+  const { data: user, isLoading } = useGetMe({ query: { retry: false, queryKey: getGetMeQueryKey() } });
   const logoutMutation = useLogout();
   const queryClient = useQueryClient();
 

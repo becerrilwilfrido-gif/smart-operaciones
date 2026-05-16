@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { format, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
 import { Calendar as CalendarIcon, Clock, CheckCircle2, AlertCircle, Bell } from "lucide-react";
@@ -15,15 +15,27 @@ import {
   useListEvents,
   Event,
 } from "@workspace/api-client-react";
+import { useAuth } from "@/context/auth";
 
 const GOLD = "#D4AF37";
+
+function getGreeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return "Buenos días,";
+  if (h < 19) return "Buenas tardes,";
+  return "Buenas noches,";
+}
 
 export default function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const { user } = useAuth();
 
   const currentDate = new Date();
+  const greeting = useMemo(() => getGreeting(), []);
+  const todayLabel = format(currentDate, "EEEE, d 'de' MMMM", { locale: es });
+  const todayLabelFormatted = todayLabel.charAt(0).toUpperCase() + todayLabel.slice(1);
 
   const { data: stats, isLoading: isStatsLoading } = useGetDashboardStats();
 
@@ -97,6 +109,32 @@ export default function Dashboard() {
   return (
     <Layout title="Dashboard" onNewEvent={handleCreateEvent}>
       <div className="space-y-6">
+        {/* Welcome Section */}
+        <div className="flex items-start justify-between mt-6 mb-7 gap-4">
+          <div>
+            <p className="text-sm font-medium mb-1" style={{ color: "#64748B" }}>
+              {greeting} 👋
+            </p>
+            <h1 className="font-bold leading-tight" style={{ fontSize: "34px", color: "#0F172A" }}>
+              {user?.name ?? "Usuario"}
+              <span style={{ color: "#2563EB" }}>.</span>
+            </h1>
+            <p className="text-sm mt-2" style={{ color: "#64748B" }}>
+              Tienes{" "}
+              <span className="font-bold" style={{ color: "#2563EB" }}>
+                {stats?.todayCount ?? 0}{" "}
+                {(stats?.todayCount ?? 0) === 1 ? "actividad" : "actividades"}
+              </span>{" "}
+              programadas para hoy.
+            </p>
+          </div>
+
+          <div className="shrink-0 flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 bg-white shadow-sm text-sm font-medium text-slate-600">
+            <CalendarIcon className="w-4 h-4 text-blue-600" />
+            {todayLabelFormatted}
+          </div>
+        </div>
+
         {/* Stats Row */}
         <div className="grid gap-4 grid-cols-2 lg:grid-cols-5">
           {statCards.map((card, i) => (
