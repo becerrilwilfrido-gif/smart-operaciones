@@ -24,6 +24,7 @@ import { EventTable } from "@/components/event-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
 import {
   useGetDashboardStats,
   useListEvents,
@@ -33,6 +34,62 @@ import {
 import { useAuth } from "@/context/auth";
 
 const GOLD = "#D4AF37";
+
+const WEEKDAY_NAMES = ["do", "lu", "ma", "mi", "ju", "vi", "sá"];
+
+function CalendarDotButton({
+  day,
+  modifiers,
+  ...props
+}: any) {
+  const isToday = !!modifiers.today;
+  const isSelected = !!modifiers.selected;
+  const hasEvent = !!modifiers.hasEvent;
+  const hasReminder = !!modifiers.hasReminder;
+  const isOutside = !!modifiers.outside;
+  const isDisabled = !!modifiers.disabled;
+
+  return (
+    <button
+      {...props}
+      className={cn(
+        "relative flex flex-col items-center justify-center w-full aspect-square rounded-lg text-[12px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-400",
+        isToday
+          ? "bg-blue-600 text-white font-bold"
+          : isSelected
+          ? "bg-blue-50 text-blue-700 font-semibold"
+          : isOutside
+          ? "text-slate-300 hover:bg-slate-50"
+          : isDisabled
+          ? "opacity-30 cursor-not-allowed"
+          : "text-slate-700 hover:bg-slate-100",
+      )}
+      style={
+        isToday
+          ? { boxShadow: "0 2px 8px -2px rgba(37,99,235,0.55)" }
+          : undefined
+      }
+    >
+      <span className="leading-none">{day.date.getDate()}</span>
+      {(hasEvent || hasReminder) && (
+        <span className="flex items-center gap-0.5 mt-[3px]">
+          {hasEvent && (
+            <span
+              className="w-1 h-1 rounded-full block"
+              style={{ backgroundColor: isToday ? "white" : "#2563EB" }}
+            />
+          )}
+          {hasReminder && (
+            <span
+              className="w-1 h-1 rounded-full block"
+              style={{ backgroundColor: isToday ? "white" : GOLD }}
+            />
+          )}
+        </span>
+      )}
+    </button>
+  );
+}
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -399,32 +456,46 @@ export default function Dashboard() {
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold text-slate-700">Calendario</CardTitle>
               </CardHeader>
-              <CardContent className="p-2">
+              <CardContent className="p-2 pb-3">
                 <Calendar
                   mode="single"
                   selected={selectedDate}
                   onSelect={setSelectedDate}
                   locale={es}
-                  className="rounded-md w-full"
+                  className="w-full"
                   modifiers={{
                     hasEvent: (date) =>
-                      events.some((e) => isSameDay(new Date(e.startDate), date)),
+                      events.some(
+                        (e) => e.type !== "reminder" && isSameDay(new Date(e.startDate), date)
+                      ),
+                    hasReminder: (date) =>
+                      events.some(
+                        (e) => e.type === "reminder" && isSameDay(new Date(e.startDate), date)
+                      ),
                   }}
-                  modifiersStyles={{
-                    hasEvent: {
-                      fontWeight: "bold",
-                      textDecoration: "underline",
-                      textDecorationColor: "#2563EB",
-                    },
+                  formatters={{
+                    formatWeekdayName: (date) => WEEKDAY_NAMES[date.getDay()],
+                  }}
+                  classNames={{
+                    today: "rounded-lg",
+                    button_previous:
+                      "h-7 w-7 p-0 opacity-40 hover:opacity-80 transition-opacity hover:bg-slate-100 rounded-md flex items-center justify-center",
+                    button_next:
+                      "h-7 w-7 p-0 opacity-40 hover:opacity-80 transition-opacity hover:bg-slate-100 rounded-md flex items-center justify-center",
+                    weekday: "text-[10px] text-slate-400 font-medium text-center flex-1 pb-1",
+                  }}
+                  components={{
+                    DayButton: CalendarDotButton,
                   }}
                 />
-                <div className="flex items-center justify-center gap-4 pt-2 pb-1 border-t border-slate-100 mt-2">
+                {/* Legend */}
+                <div className="flex items-center justify-center gap-5 pt-2 pb-0.5 border-t border-slate-100 mt-1">
                   <div className="flex items-center gap-1.5">
-                    <div className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+                    <span className="w-2 h-2 rounded-full bg-blue-600 block" />
                     <span className="text-[11px] text-slate-500">Eventos</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: "#D4AF37" }} />
+                    <span className="w-2 h-2 rounded-full block" style={{ backgroundColor: GOLD }} />
                     <span className="text-[11px] text-slate-500">Recordatorios</span>
                   </div>
                 </div>
