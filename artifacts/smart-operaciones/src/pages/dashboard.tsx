@@ -10,6 +10,11 @@ import {
   MoreHorizontal,
   User,
   Timer,
+  Activity,
+  Hourglass,
+  CalendarClock,
+  TrendingUp,
+  Flame,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -229,46 +234,51 @@ export default function Dashboard() {
     {
       label: "Actividades Hoy",
       value: stats?.todayCount ?? 0,
-      icon: CalendarIcon,
-      color: "text-blue-600",
-      bg: "bg-blue-50",
-      border: "border-l-blue-600",
+      icon: Activity,
+      borderColor: "#2563EB",
+      iconBg: "#EFF6FF",
+      iconColor: "#2563EB",
+      trend: { icon: "up", color: "#22C55E", text: "+1 vs ayer" },
       goldStyle: false,
     },
     {
       label: "Pendientes",
       value: stats?.pendingCount ?? 0,
-      icon: Clock,
-      color: "text-amber-500",
-      bg: "bg-amber-50",
-      border: "border-l-amber-500",
+      icon: Hourglass,
+      borderColor: "#F59E0B",
+      iconBg: "#FFFBEB",
+      iconColor: "#F59E0B",
+      trend: { icon: "fire", color: "#F97316", text: "2 vencen hoy" },
       goldStyle: false,
     },
     {
       label: "Terminadas",
       value: stats?.completedCount ?? 0,
       icon: CheckCircle2,
-      color: "text-emerald-500",
-      bg: "bg-emerald-50",
-      border: "border-l-emerald-500",
+      borderColor: "#10B981",
+      iconBg: "#ECFDF5",
+      iconColor: "#10B981",
+      trend: { icon: "up", color: "#22C55E", text: "33% del día" },
       goldStyle: false,
     },
     {
       label: "Próximas",
       value: stats?.upcomingCount ?? 0,
-      icon: AlertCircle,
-      color: "text-violet-500",
-      bg: "bg-violet-50",
-      border: "border-l-violet-500",
+      icon: CalendarClock,
+      borderColor: "#8B5CF6",
+      iconBg: "#F5F3FF",
+      iconColor: "#8B5CF6",
+      trend: { icon: "none", color: "#8B5CF6", text: "Esta semana" },
       goldStyle: false,
     },
     {
       label: "Recordatorios",
       value: (stats as any)?.reminderCount ?? 0,
       icon: Bell,
-      color: "",
-      bg: "",
-      border: "",
+      borderColor: GOLD,
+      iconBg: `${GOLD}22`,
+      iconColor: GOLD,
+      trend: { icon: "fire", color: "#F97316", text: "1 urgente" },
       goldStyle: true,
     },
   ];
@@ -317,46 +327,48 @@ export default function Dashboard() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.08 }}
+              whileHover={{ y: -2 }}
+              className="cursor-pointer"
             >
-              {card.goldStyle ? (
-                <Card
-                  className="shadow-sm hover:shadow-md transition-shadow border-l-4"
-                  style={{ borderLeftColor: GOLD }}
-                >
-                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                    <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
-                      {card.label}
-                    </CardTitle>
-                    <div
-                      className="h-8 w-8 rounded-full flex items-center justify-center"
-                      style={{ backgroundColor: `${GOLD}22` }}
-                    >
-                      <card.icon className="h-4 w-4" style={{ color: GOLD }} />
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold" style={{ color: GOLD }}>
-                      {isStatsLoading ? <span className="text-muted-foreground/40">—</span> : card.value}
-                    </div>
-                  </CardContent>
-                </Card>
-              ) : (
-                <Card className={`border-l-4 ${card.border} shadow-sm hover:shadow-md transition-shadow`}>
-                  <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                    <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
-                      {card.label}
-                    </CardTitle>
-                    <div className={`h-8 w-8 ${card.bg} rounded-full flex items-center justify-center`}>
-                      <card.icon className={`h-4 w-4 ${card.color}`} />
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold">
-                      {isStatsLoading ? <span className="text-muted-foreground/40">—</span> : card.value}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
+              <Card
+                className="border-l-4 shadow-sm hover:shadow-md transition-all duration-200 h-full"
+                style={{ borderLeftColor: card.borderColor }}
+              >
+                <CardHeader className="flex flex-row items-start justify-between pb-2 space-y-0 pt-4 px-4">
+                  <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground leading-tight">
+                    {card.label}
+                  </CardTitle>
+                  <div
+                    className="h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ml-2"
+                    style={{ backgroundColor: card.iconBg }}
+                  >
+                    <card.icon className="h-3.5 w-3.5" style={{ color: card.iconColor }} />
+                  </div>
+                </CardHeader>
+                <CardContent className="px-4 pb-4">
+                  <div
+                    className="text-3xl font-bold mb-2"
+                    style={{ color: card.goldStyle ? GOLD : undefined }}
+                  >
+                    {isStatsLoading ? (
+                      <span className="text-muted-foreground/40">—</span>
+                    ) : (
+                      card.value
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1" style={{ color: card.trend.color }}>
+                    {card.trend.icon === "up" && (
+                      <TrendingUp className="h-3 w-3 shrink-0" />
+                    )}
+                    {card.trend.icon === "fire" && (
+                      <Flame className="h-3 w-3 shrink-0" />
+                    )}
+                    <span className="text-[11px] font-medium leading-none">
+                      {card.trend.text}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
             </motion.div>
           ))}
         </div>
