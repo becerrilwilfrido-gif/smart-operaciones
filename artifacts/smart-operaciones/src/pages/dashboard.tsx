@@ -375,26 +375,22 @@ export default function Dashboard() {
 
         {/* Main Content */}
         <div className="grid gap-6 md:grid-cols-[1fr_300px] lg:grid-cols-[1fr_320px]">
-          {/* Events Table */}
-          <div className="space-y-4 order-2 md:order-1">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-800 tracking-tight">
-                {selectedDate
-                  ? `Actividades — ${format(selectedDate, "d 'de' MMMM", { locale: es })}`
-                  : "Todas las actividades del mes"}
-              </h2>
-              {selectedDate && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setSelectedDate(undefined)}
-                  className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 text-xs"
-                >
-                  Ver todo el mes
-                </Button>
-              )}
-            </div>
-            <EventTable events={filteredEvents} isLoading={isEventsLoading} onEdit={handleEditEvent} />
+          {/* Events Timeline */}
+          <div className="order-2 md:order-1">
+            <EventTable
+              events={filteredEvents}
+              isLoading={isEventsLoading}
+              onEdit={handleEditEvent}
+              onNewEvent={handleCreateEvent}
+              sectionTitle={selectedDate ? "Actividades de hoy" : "Actividades del mes"}
+              sectionDate={
+                selectedDate
+                  ? format(selectedDate, "EEEE, d 'de' MMMM yyyy", { locale: es }).replace(/^\w/, (c) => c.toUpperCase())
+                  : format(currentDate, "MMMM yyyy", { locale: es }).replace(/^\w/, (c) => c.toUpperCase())
+              }
+              showViewAll={!!selectedDate}
+              onViewAll={() => setSelectedDate(undefined)}
+            />
           </div>
 
           {/* Mini Calendar */}
